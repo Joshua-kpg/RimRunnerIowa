@@ -1439,6 +1439,19 @@
    "state": "applied",
    "winner": "home"
   },
+  "d148aa12-976f-4af1-bb42-8477b8b51c45": {
+   "awayMp": "ed2b65a6-93ce-46d2-8a29-557d2663415e",
+   "awayScore": 71,
+   "date": "2026-12-03",
+   "forfeit": false,
+   "gameId": "ia26-0210",
+   "homeMp": "f5bf2434-ea6d-4e2d-9bad-3c2550dba6ff",
+   "homeScore": 19,
+   "neutral": null,
+   "source": "scores-page",
+   "state": "applied",
+   "winner": "away"
+  },
   "d28a75e0-042b-414f-9ef9-cae206b2b234": {
    "awayMp": "9f4d5c3c-891e-4568-bcb4-8f5d771cecd6",
    "awayScore": 28,
