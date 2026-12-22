@@ -433,7 +433,14 @@ def find_game(site, e, cid, claimed):
 def apply(site, ledger):
     """Bake the ledger into site.games / site.teams. Idempotent."""
     gid = {g["id"]: g for g in site.games}
-    claimed = {e.get("gameId") for e in ledger["finals"].values() if e.get("gameId")}
+    # 2026-12-22: a rebuild renumbers game ids (ia26-NNNN by date order), so a stored gameId can now name a different
+    # game. Trust a stored gameId only if that game is still the same pair of teams; otherwise re-match by pair + date.
+    def _same_pair(e, g):
+        return g is not None and {g["homeId"], g["awayId"]} == {site.mp2slug.get(e["homeMp"]), site.mp2slug.get(e["awayMp"])}
+    claimed = set()
+    for e in ledger["finals"].values():
+        if e.get("gameId") and e.get("state") not in ("unlisted", "ignored") and _same_pair(e, gid.get(e["gameId"])):
+            claimed.add(e["gameId"])
     m = re.match(r"(.*?)\d+$", site.games[0]["id"]) if site.games else None
     prefix = m.group(1) if m else "ia26-"
     stats = {"matched": 0, "rescheduled": 0, "added": 0, "pending": 0}
@@ -441,6 +448,9 @@ def apply(site, ledger):
         if e.get("state") in ("unlisted", "ignored"):
             continue
         g = gid.get(e.get("gameId"))
+        if g is not None and not _same_pair(e, g):
+            log(f"  game id {g['id']} now belongs to another game; re-matching {cid} by pair + date")
+            g = None
         if g is None:
             g, how = find_game(site, e, cid, claimed)
             if g is not None:
